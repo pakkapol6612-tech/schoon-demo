@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>1 point is waiting</title>
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:"Avenir Next",system-ui,sans-serif;background:#eef3f8;color:#13233f;min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:430px;padding:28px 22px;display:flex;flex-direction:column;gap:18px}
+.tag{font-size:13px;font-weight:600;color:#2e649c}
+.card{background:#fff;border-radius:22px;padding:30px 24px;text-align:center;box-shadow:0 6px 24px rgba(27,50,92,.1)}
+.big{width:118px;height:118px;border-radius:50%;margin:0 auto 20px;display:grid;place-items:center;background:#2e649c;color:#fff;font-size:46px;font-weight:800}
+.big.wait{background:#fff;color:#2e649c;border:4px dashed #2e649c}.big.ok{background:#5f9e1f}
+h1{font-size:27px;line-height:1.2;margin-bottom:10px}p{font-size:16px;line-height:1.5;color:#44546d}
+button{width:100%;margin-top:22px;padding:17px;border:0;border-radius:14px;background:#2e649c;color:#fff;font:700 17px inherit;font-family:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #13233f;outline-offset:3px}
+ol{list-style:none;padding:0;display:flex;gap:8px}li{flex:1;text-align:center;font-size:13px;font-weight:600;color:#6b7a90;border-top:5px solid #cbd6e3;padding-top:8px}li.on{color:#2e649c;border-color:#2e649c}
+footer{font-size:12px;line-height:1.5;color:#5d6b80;text-align:center;margin-top:auto}
+</style></head><body><main>
+<div class="tag">Supporter of a clean Netherlands</div>
+<ol><li id="s1">Scan</li><li id="s2">Promise</li><li id="s3">Bin</li><li id="s4">Clean-up</li></ol>
+<section class="card" id="card" aria-live="polite"></section>
+<footer>Student concept for a case competition practice. Not an official NederlandSchoon page and not linked to any drinks brand. No personal data is collected. Points are for demo only.</footer>
+</main><script>
+const from=new URLSearchParams(location.search).get('from')==='bin'?'bin':'bottle';
+const today=new Date().toDateString();let s={};
+try{s=JSON.parse(localStorage.getItem('demo')||'{}')}catch(e){}
+s={member:false,waiting:false,points:0,day:today,n:0,...s};if(s.day!==today){s.day=today;s.n=0}
+const save=()=>{try{localStorage.setItem('demo',JSON.stringify(s))}catch(e){}};
+const card=document.getElementById('card');
+function show(cls,sign,title,text,btn,fn,step){
+ card.innerHTML=`<div class="big ${cls}">${sign}</div><h1>${title}</h1><p>${text}</p>`+(btn?`<button>${btn}</button>`:'');
+ if(btn)card.querySelector('button').onclick=fn;
+ for(let i=1;i<=4;i++)document.getElementById('s'+i).classList.toggle('on',i<=step)}
+const pts=n=>n+(n===1?' point':' points');
+function join(){s.member=true;save();from==='bin'?keep():find()}
+function find(){s.waiting=true;save();show('wait','+1','Now find a bin','Your point is waiting. Scan the code on the bin to keep it.',null,null,2)}
+function keep(){if(s.n>=3)return show('ok','3','That is all for today','You reached 3 bin points today. Come back tomorrow.',null,null,3);
+ s.points++;s.n++;s.waiting=false;save();
+ show('ok','+1','Point kept!',`You have ${pts(s.points)}. Join one clean-up event or hand in one full bag to unlock ${s.points===1?'it':'them'}.`,null,null,3)}
+if(s.member)from==='bin'?keep():find();
+else show('wait','+1','1 point is waiting for you','Make one small promise to join: <b>I keep my own waste clean.</b>','I promise',join,1);
+</script></body></html>
